@@ -60,8 +60,8 @@ malware, and the game would still start normally. So:
 
 ## Install
 
-1. Get `dinput8.dll`: from the [Releases](../../releases) page if there is one, or build it (see *Building*).
-2. Copy it into the game folder, next to `Empire.exe`.
+1. Download `EmpireSlowTurnFix.zip` from the [Releases](../../releases) page.
+2. Copy `dinput8.dll` into the game folder, next to `Empire.exe`.
    (Steam: right-click *Empire: Total War* → *Manage* → *Browse local files*.)
 3. Play as usual. To check that it works, look for `empire_slow_turn_fix.log` next to `Empire.exe`. It should say
    `fix active`, and every time the block grows to 1 MB or more is recorded there.
