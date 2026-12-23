@@ -1,0 +1,27 @@
+Slow turn fix for Empire: Total War (unofficial)
+================================================
+
+Stops AI turns from getting slower and slower in long sessions.
+
+Install
+  1. Copy dinput8.dll into the game folder, next to Empire.exe
+     (Steam: right-click Empire: Total War > Manage > Browse local files).
+  2. Start the game as usual.
+
+Check it works
+  After starting the game, empire_slow_turn_fix.log appears next to Empire.exe.
+  It should say "fix active".
+
+Uninstall
+  Delete dinput8.dll (and the log) from the game folder.
+
+Safety
+  dinput8.dll is a "proxy DLL": the game loads it instead of the Windows file of the
+  same name, and it runs with all the rights of your Windows account. Only use one
+  from a source you trust. Get this one from github.com/drexack/EmpireSlowTurnFix.
+
+Notes
+  - Only for Empire.exe version 1.5.0.0 (the current Steam version). On any other
+    version it does nothing.
+  - Saves are not affected.
+  - Can't be combined with another mod that also uses a dinput8.dll.
