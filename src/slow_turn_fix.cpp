@@ -69,9 +69,13 @@ extern "C" HRESULT WINAPI Proxy_DirectInput8Create(HINSTANCE inst, DWORD ver, RE
 }
 
 // ---------------------------------------------------------------- game addresses (Empire.exe 1.5.0.0, base 0x400000)
+// The addresses below are for an Empire.exe loaded at 0x400000, its preferred address. The Steam exe allows Windows to
+// load it elsewhere (ASLR), and then everything in it moves by the same distance.
+static const u32 EXE_BASE = (u32)GetModuleHandleW(nullptr);
+static u32 At(u32 address) { return address - 0x00400000 + EXE_BASE; }
 // 004B8A00 allocates a string. When the block is full it calls the tidy routine 004B9F70 (at 004B8A28).
 // The thread's store is in the TLS slot whose index is at 0132EB60.
-static const u32 TIDY_CALL = 0x004B8A28, TIDY_FN = 0x004B9F70, STORE_TLS_INDEX = 0x0132EB60;
+static const u32 TIDY_CALL = At(0x004B8A28), TIDY_FN = At(0x004B9F70), STORE_TLS_INDEX = At(0x0132EB60);
 static const BYTE CODE_BEFORE[] = { 0x3B, 0x08, 0x0F, 0x82, 0x3E, 0x01, 0x00, 0x00, 0x6A, 0x00 };
 static const u32 MAX_GROW_FROM = 0x10000000;       // never double a block of 256 MB or more
 
@@ -116,7 +120,7 @@ static bool CodeIsExpected()
 
 static void InstallFix()
 {
-    if ((size_t)GetModuleHandleW(nullptr) != 0x400000 || !CodeIsExpected()) {
+    if (!CodeIsExpected()) {
         Log("Empire.exe is not the expected 1.5.0.0 build (or another mod changed this place): fix NOT active, game unchanged");
         return;
     }
@@ -137,10 +141,13 @@ BOOL WINAPI DllMain(HMODULE self, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(self);
         InitializeCriticalSection(&g_logLock);
         OpenLog(self);
-        Log("Empire slow turn fix 1.0 loaded");
+        Log("Empire slow turn fix 1.1 loaded");
         wchar_t exe[MAX_PATH]; GetModuleFileNameW(nullptr, exe, MAX_PATH);
         const wchar_t* base = wcsrchr(exe, L'\\'); base = base ? base + 1 : exe;
-        if (_wcsicmp(base, L"Empire.exe") == 0) InstallFix();
+        if (_wcsicmp(base, L"Empire.exe") == 0) {
+            Log("Empire.exe loaded at %08X", EXE_BASE);
+            InstallFix();
+        }
         else Log("host is %ls, not Empire.exe: only forwarding DirectInput", base);
     }
     return TRUE;

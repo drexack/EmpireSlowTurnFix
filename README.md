@@ -72,6 +72,9 @@ malware, and the game would still start normally. So:
 
 - Only for `Empire.exe` 1.5.0.0. The DLL checks the exact code before patching. On any other version it
   changes nothing and says so in the log.
+- Works with Steam's original `Empire.exe`, which Windows can load at changing addresses, and with exes that a map mod has
+  patched. Versions before 1.1 switched themselves off when the game wasn't loaded at `0x400000`.
+- Works together with Empire Improvement Project (EIP, tested with 0.9.11-beta).
 - Saves are not affected.
 - It can't be combined with another mod that also ships a `dinput8.dll`. That includes
   [EmpireElectionFix](https://github.com/drexack/EmpireElectionFix) and
@@ -81,7 +84,8 @@ malware, and the game would still start normally. So:
 
 The DLL redirects one call, at `0x004B8A28` in the game's string allocator `0x004B8A00`, to a function that runs the
 game's own tidy routine `0x004B9F70` and then enlarges the block if needed. All addresses are for the 32-bit
-`Empire.exe` 1.5.0.0 with image base `0x400000`. See [`src/slow_turn_fix.cpp`](src/slow_turn_fix.cpp).
+`Empire.exe` 1.5.0.0 with image base `0x400000`; the DLL
+adds the distance if Windows loaded the game elsewhere. See [`src/slow_turn_fix.cpp`](src/slow_turn_fix.cpp).
 
 ## Building
 
